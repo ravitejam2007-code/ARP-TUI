@@ -8,8 +8,8 @@ This guide covers local development workflows, debugging, testing, and CI expect
 
 ```bash
 # Clone repository
-git clone https://github.com/your-username/arp-code.git
-cd arp-code
+git clone https://github.com/ravitejam2007-code/ARP-TUI.git
+cd ARP-TUI
 
 # Install dependencies (reproducible npm ci)
 npm ci

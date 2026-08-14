@@ -13,8 +13,8 @@ Thank you for your interest in contributing to ARPCODE! This guide outlines our 
 ### Setup
 ```bash
 # Clone repository
-git clone https://github.com/your-username/arp-code.git
-cd arp-code
+git clone https://github.com/ravitejam2007-code/ARP-TUI.git
+cd ARP-TUI
 
 # Install dependencies deterministically
 npm ci

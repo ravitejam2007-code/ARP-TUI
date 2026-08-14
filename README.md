@@ -94,8 +94,8 @@ ARP Code stores configuration at `~/.arp-code/config.json`. You can:
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/arp-code.git
-cd arp-code
+git clone https://github.com/ravitejam2007-code/ARP-TUI.git
+cd ARP-TUI
 
 # Install dependencies
 npm install
@@ -179,5 +179,5 @@ MIT © ARPCODE Contributors
 
 ## Support
 
-- [GitHub Issues](https://github.com/your-username/arp-code/issues)
+- [GitHub Issues](https://github.com/ravitejam2007-code/ARP-TUI/issues)
 - [Discord Community](https://discord.gg/arpcode)

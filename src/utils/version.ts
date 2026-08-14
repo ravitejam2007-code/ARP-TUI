@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-let packageVersion = '1.1.0';
+let packageVersion = '1.0.0';
 try {
   const dirname = path.dirname(fileURLToPath(import.meta.url));
   const pkgPath = path.resolve(dirname, '../../package.json');

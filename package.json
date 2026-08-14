@@ -1,23 +1,24 @@
 {
   "name": "arp-code",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "description": "Terminal AI Assistant — open source, free, lives in your CLI",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
     "arpcode": "dist/index.js",
-    "arp-code": "dist/index.js"
+    "arp-code": "dist/index.js",
+    "arp-tui": "dist/index.js"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/arp-code.git"
+    "url": "https://github.com/ravitejam2007-code/ARP-TUI.git"
   },
-  "homepage": "https://github.com/your-username/arp-code",
+  "homepage": "https://github.com/ravitejam2007-code/ARP-TUI",
   "bugs": {
-    "url": "https://github.com/your-username/arp-code/issues"
+    "url": "https://github.com/ravitejam2007-code/ARP-TUI/issues"
   },
   "keywords": [
     "ai",
@@ -84,7 +85,7 @@
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^20.14.8",
     "@types/react": "^18.3.3",
-    "esbuild": "^0.23.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.5.0",
     "ink-testing-library": "^4.0.0",
     "prettier": "^3.3.2",

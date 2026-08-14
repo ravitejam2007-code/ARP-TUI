@@ -9,8 +9,8 @@ describe('Phase 4 — Distribution & Developer Experience', () => {
     const pkgPath = path.resolve(__dirname, '../package.json');
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
 
-    expect(pkg.version).toBe('1.1.0');
-    expect(APP_VERSION).toBe('1.1.0');
+    expect(pkg.version).toBe('1.0.0');
+    expect(APP_VERSION).toBe('1.0.0');
   });
 
   it('should configure canonical executable and compatibility alias in package.json', () => {

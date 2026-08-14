@@ -7,26 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.1.0] - 2026-08-13
+## [1.0.0] - 2026-08-14
 
 ### Added
-- **Standardized Error System**: Introduced `AppError`, `ProviderError`, `ToolError`, `SessionError`, and `SecurityError` with central `normalizeError()` handling.
-- **Provider Health & Retry**: Implemented `ProviderHealthManager` circuit breaking, exponential backoff retries, and transparent user notifications during fallback.
-- **Streaming Manager**: Added `StreamingManager` with state lifecycle management, `AbortController` cancellation, and stall detection.
-- **Context Compaction**: Added `ContextManager` threshold monitoring (70%/80%/90%) and intelligent message compaction.
-- **Tool Execution Reliability**: Added execution duration tracking (`durationMs`), tool call correlation IDs, and disk verification (`existsSync`).
-- **Atomic Session Persistence**: Implemented `AtomicJSONFileAdapter` with `.tmp` writing, `.bak` backup, and corruption recovery.
-- **Structured Logger & Diagnostics**: Added `Logger` with secret scrubbing and `CrashDiagnostics` for process error safety.
-- **Config Migration**: Introduced `ConfigMigrator` for deterministic configuration upgrades.
+- **Standardized Error System**: `AppError`, `ProviderError`, `ToolError`, `SessionError`, and `SecurityError` with central `normalizeError()` handling.
+- **Provider Health & Retry**: `ProviderHealthManager` circuit breaking, exponential backoff retries, and transparent fallbacks across OpenRouter, Ollama, Groq, and Gemini.
+- **Streaming Manager**: `StreamingManager` with state lifecycle management, `AbortController` cancellation, and stall detection.
+- **Context Compaction**: `ContextManager` threshold monitoring (70%/80%/90%) and intelligent message compaction.
+- **Tool Execution Reliability**: Execution duration tracking (`durationMs`), tool call correlation IDs, and disk verification.
+- **Atomic Session Persistence**: `AtomicJSONFileAdapter` with `.tmp` writing, `.bak` backup, and corruption recovery via LowDB.
+- **Structured Logger & Diagnostics**: `Logger` with secret scrubbing and `CrashDiagnostics` for process error safety.
+- **Config Migration**: `ConfigMigrator` for deterministic configuration upgrades.
 - **CI/CD Pipeline**: GitHub Actions workflows for testing, typechecking, linting, building, and automated release validation.
-
-### Changed
-- Refactored `ProviderResilienceService` to integrate `ProviderHealthManager` and explicit user fallback messages.
-- Updated documentation suite (`ARCHITECTURE.md`, `TROUBLESHOOTING.md`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/*`).
-
----
-
-## [1.0.0] - 2026-06-12
+- Ink TUI interface with Header, Chat, Input, Sidebar, Model Picker, and Overlays.
+- Extensible Plugin and MCP (Model Context Protocol) platform architecture.
 
 ### Added
 - Initial MVP release of ARPCODE terminal AI assistant.
