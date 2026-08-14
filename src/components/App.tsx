@@ -22,6 +22,7 @@ import { generatePlan } from '../core/plan-engine.js';
 import { BuildEngine } from '../core/build-engine.js';
 import { TerminalStateManager } from '../core/terminal-state.js';
 import { ProviderResilienceService } from '../core/resilience.js';
+import { ModelRegistry } from '../core/model-registry.js';
 import { useAppStore, AgentProfile } from '../store/useAppStore.js';
 
 type Mode = 'CHAT' | 'PLAN' | 'BUILD';
@@ -148,10 +149,12 @@ export const App: React.FC<AppProps> = ({ initialCommand, initialPrompt }) => {
   const planTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const buildTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const resolvedModel = ModelRegistry.resolve(model || config.openrouter.defaultModel);
+
   const makeProvider = () =>
     ProviderManager.getProvider(config.defaultProvider || 'openrouter', {
       apiKey: currentApiKey,
-      defaultModel: model,
+      defaultModel: resolvedModel.providerModelId,
       baseUrl: config.openrouter.baseUrl,
     });
 
@@ -279,8 +282,11 @@ export const App: React.FC<AppProps> = ({ initialCommand, initialPrompt }) => {
 
   const handleAgentSelect = (agent: AgentProfile) => {
     setAgentProfile(agent);
-    setModel(agent.id);
-    updateOpenRouterSettings({ defaultModel: agent.id });
+    if (agent.preferredModel) {
+      const resolved = ModelRegistry.resolve(agent.preferredModel);
+      setModel(resolved.providerModelId);
+      updateOpenRouterSettings({ defaultModel: resolved.providerModelId });
+    }
     setAgentPaletteOpen(false);
 
     setMessages(prev => [

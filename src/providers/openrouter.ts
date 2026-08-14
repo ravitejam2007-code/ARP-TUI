@@ -1,4 +1,7 @@
 import { LLMProvider, Message, ChatOptions, ChatChunk, ModelInfo, ProviderCapabilities } from '../core/llm.js';
+import { ModelRegistry } from '../core/model-registry.js';
+import { ProviderError } from '../core/errors/ProviderError.js';
+import { logger } from '../utils/logger.js';
 
 export const DEFAULT_OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const OPENROUTER_DEFAULT_BASE_URL = DEFAULT_OPENROUTER_BASE_URL;
@@ -12,7 +15,6 @@ export function isValidOpenRouterBaseUrl(baseUrl: string): boolean {
     return false;
   }
 }
-
 
 export interface OpenRouterModel {
   id: string;
@@ -50,8 +52,33 @@ export class OpenRouterProvider implements LLMProvider {
   }
 
   async *chat(messages: Message[], options: ChatOptions): AsyncGenerator<ChatChunk, void, unknown> {
-    const model = options.model || this.defaultModel;
-    if (!model) throw new Error('No model selected. Run /models to choose one.');
+    if (!this.apiKey) {
+      throw new ProviderError({
+        code: 'AUTH_FAILED',
+        providerId: this.id,
+        message: 'OpenRouter API key is missing. Set OPENROUTER_API_KEY or configure API key in /connect.',
+        userMessage: 'OpenRouter API key is missing. Set OPENROUTER_API_KEY or configure API key in /connect.',
+        status: 401,
+        retryable: false,
+        fallbackEligible: false,
+      });
+    }
+
+    const rawModel = options.model || this.defaultModel;
+    const resolved = ModelRegistry.resolve(rawModel);
+    const modelId = resolved.providerModelId;
+
+    if (!modelId) {
+      throw new ProviderError({
+        code: 'MODEL_NOT_FOUND',
+        providerId: this.id,
+        message: `No model selected or invalid model identifier '${rawModel}'.`,
+        userMessage: `No model selected or invalid model identifier '${rawModel}'. Run /models to select a valid model.`,
+        status: 400,
+        retryable: false,
+        fallbackEligible: false,
+      });
+    }
 
     const formattedMessages: { role: string; content: string }[] = [];
 
@@ -64,28 +91,115 @@ export class OpenRouterProvider implements LLMProvider {
     }
 
     const payload = {
-      model,
+      model: modelId,
       messages: formattedMessages,
       stream: true,
       temperature: options.temperature ?? 0.7,
       max_tokens: options.maxTokens ?? 4096,
     };
 
-    const response = await fetch(this.endpoint('/chat/completions'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
-        'HTTP-Referer': 'https://github.com/arpcode',
-        'X-Title': 'ARPCODE Terminal Assistant',
-      },
-      body: JSON.stringify(payload),
-      signal: options.signal,
+    logger.debug(`[OpenRouter] Sending chat stream request`, {
+      endpoint: this.endpoint('/chat/completions'),
+      model: modelId,
+      messageCount: formattedMessages.length,
+    });
+
+    const startTime = Date.now();
+    let response: Response;
+    try {
+      response = await fetch(this.endpoint('/chat/completions'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.apiKey}`,
+          'HTTP-Referer': 'https://github.com/arpcode',
+          'X-Title': 'ARPCODE Terminal Assistant',
+        },
+        body: JSON.stringify(payload),
+        signal: options.signal,
+      });
+    } catch (netErr: unknown) {
+      const msg = netErr instanceof Error ? netErr.message : String(netErr);
+      logger.error(`[OpenRouter] Fetch network error`, { error: msg, model: modelId });
+      throw new ProviderError({
+        code: 'NETWORK_ERROR',
+        providerId: this.id,
+        message: `Failed to connect to OpenRouter endpoint (${this.baseUrl}): ${msg}`,
+        userMessage: `Unable to connect to OpenRouter endpoint (${this.baseUrl}). Check network/proxy settings.`,
+        retryable: true,
+        fallbackEligible: true,
+        cause: netErr,
+      });
+    }
+
+    logger.debug(`[OpenRouter] Response received`, {
+      status: response.status,
+      durationMs: Date.now() - startTime,
     });
 
     if (!response.ok) {
       const errText = await response.text().catch(() => '');
-      throw new Error(`OpenRouter API error ${response.status}: ${errText}`);
+      let parsedMessage = errText;
+      try {
+        const parsedJson = JSON.parse(errText);
+        if (parsedJson.error?.message) {
+          parsedMessage = parsedJson.error.message;
+        }
+      } catch {
+        // Raw text fallback
+      }
+
+      logger.error(`[OpenRouter] API Error ${response.status}`, {
+        status: response.status,
+        message: parsedMessage,
+        model: modelId,
+      });
+
+      if (response.status === 401) {
+        throw new ProviderError({
+          code: 'AUTH_FAILED',
+          providerId: this.id,
+          status: 401,
+          message: `OpenRouter authentication failed (401): ${parsedMessage}`,
+          userMessage: `OpenRouter Authentication Failed (401). Please check your OPENROUTER_API_KEY.`,
+          retryable: false,
+          fallbackEligible: false,
+        });
+      }
+
+      if (response.status === 400 || response.status === 404) {
+        throw new ProviderError({
+          code: 'MODEL_NOT_FOUND',
+          providerId: this.id,
+          status: response.status,
+          message: `OpenRouter model or request error (${response.status}): ${parsedMessage}`,
+          userMessage: `OpenRouter Model/Request Error (${response.status}): ${parsedMessage}. Check model configuration.`,
+          retryable: false,
+          fallbackEligible: false,
+        });
+      }
+
+      if (response.status === 429) {
+        throw new ProviderError({
+          code: 'RATE_LIMITED',
+          providerId: this.id,
+          status: 429,
+          message: `OpenRouter rate limit reached (429): ${parsedMessage}`,
+          userMessage: `OpenRouter Rate Limit Exceeded (429). Please wait a moment before retrying.`,
+          retryable: true,
+          fallbackEligible: true,
+        });
+      }
+
+      throw new ProviderError({
+        code: 'NETWORK_ERROR',
+        providerId: this.id,
+        status: response.status,
+        message: `OpenRouter API error ${response.status}: ${parsedMessage}`,
+        userMessage: `OpenRouter API error ${response.status}: ${parsedMessage}`,
+        retryable: response.status >= 500,
+        fallbackEligible: response.status >= 500,
+      });
     }
 
     if (!response.body) {
@@ -131,7 +245,6 @@ export class OpenRouterProvider implements LLMProvider {
 
   /**
    * Fetches ALL models from OpenRouter and filters to free-tier only
-   * (free models have pricing.prompt === "0" and pricing.completion === "0")
    */
   async listModels(): Promise<ModelInfo[]> {
     try {

@@ -21,7 +21,18 @@ export interface UserFriendlyError {
 
 export function parseError(err: unknown): UserFriendlyError {
   const message = err instanceof Error ? err.message : String(err);
+  const userMessage = (err as { userMessage?: string })?.userMessage;
   const status = (err as { status?: number; statusCode?: number })?.status || (err as { statusCode?: number })?.statusCode;
+
+  if (userMessage) {
+    return {
+      category: status === 401 ? 'Authentication' : status === 400 || status === 404 ? 'Configuration' : 'Provider',
+      title: userMessage,
+      explanation: message,
+      suggestion: status === 401 ? 'Set OPENROUTER_API_KEY or configure API key in /connect.' : status === 400 || status === 404 ? 'Run /models to select a valid OpenRouter model.' : 'Run /doctor to check system health.',
+      formatted: `${userMessage}\n${message !== userMessage ? message : ''}`.trim(),
+    };
+  }
 
   if (
     status === 401 ||

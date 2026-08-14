@@ -71,11 +71,12 @@ export class ProviderResilienceService {
     const primaryId = typeof providerOrId === 'string' ? providerOrId : providerOrId.id;
     const fallbackChain = [primaryId, ...ProviderManager.getFallbackChain().filter(p => p !== primaryId)];
 
+    let primaryError: unknown;
     let lastError: unknown;
     let activeProviderId = primaryId;
 
     for (const currentId of enableFallback ? fallbackChain : [primaryId]) {
-      if (!ProviderHealthManager.isAvailable(currentId) && currentId !== primaryId) {
+      if ((!ProviderHealthManager.isAvailable(currentId) || !ProviderHealthManager.isConfigured(currentId)) && currentId !== primaryId) {
         continue;
       }
 
@@ -111,13 +112,20 @@ export class ProviderResilienceService {
         ProviderHealthManager.recordSuccess(currentId);
         return;
       } catch (err: unknown) {
+        if (currentId === primaryId) {
+          primaryError = err;
+        }
         lastError = err;
         ProviderHealthManager.recordFailure(currentId, err);
+
+        if (err instanceof ProviderError && err.fallbackEligible === false) {
+          throw err;
+        }
       }
     }
 
     throw normalizeError(
-      lastError || new ProviderError({
+      primaryError || lastError || new ProviderError({
         code: 'NETWORK_ERROR',
         message: `All providers in resilience failover chain failed for provider '${primaryId}'.`,
       })

@@ -1,4 +1,5 @@
 import { normalizeError } from './errors/error-handler.js';
+import { getConfig } from '../utils/config.js';
 
 export interface ProviderHealthRecord {
   providerId: string;
@@ -66,6 +67,23 @@ export class ProviderHealthManager {
     }
 
     this.healthMap.set(providerId, record);
+  }
+
+  public static isConfigured(providerId: string): boolean {
+    try {
+      const config = getConfig();
+      const id = providerId.toLowerCase();
+
+      if (id === 'ollama') return Boolean(config.ollama?.baseUrl);
+      if (id === 'openrouter') return Boolean(config.openrouter?.apiKey);
+      if (id === 'openai') return Boolean(config.openai?.apiKey);
+      if (id === 'anthropic') return Boolean(config.anthropic?.apiKey);
+      if (id === 'gemini') return Boolean(config.gemini?.apiKey);
+      if (id === 'groq') return Boolean(config.groq?.apiKey);
+      return false;
+    } catch {
+      return false;
+    }
   }
 
   public static isAvailable(providerId: string): boolean {

@@ -76,6 +76,30 @@ export class ModelRegistry {
     this.defaultModelId = id;
   }
 
+  public static resolve(inputModelOrAgentId?: string): { providerModelId: string; displayName: string } {
+    const raw = (inputModelOrAgentId || '').trim();
+    const knownAgentIds = ['planner', 'coder', 'reviewer', 'debugger', 'default', 'architect'];
+    
+    const isAgentId = !raw || knownAgentIds.includes(raw.toLowerCase());
+    
+    if (!isAgentId) {
+      const match = this.getModel(raw);
+      if (match) {
+        return { providerModelId: match.id, displayName: match.name };
+      }
+      if (raw.includes('/') || raw.includes('-') || raw.includes(':')) {
+        return { providerModelId: raw, displayName: raw.split('/').pop() || raw };
+      }
+    }
+
+    const fallbackModelId = this.defaultModelId;
+    const fallbackMatch = this.getModel(fallbackModelId);
+    return {
+      providerModelId: fallbackModelId,
+      displayName: fallbackMatch?.name || fallbackModelId,
+    };
+  }
+
   private static populateDefaultModels(): void {
     const defaults: DetailedModelInfo[] = [
       {
