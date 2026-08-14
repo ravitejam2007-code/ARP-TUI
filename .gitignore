@@ -1,0 +1,26 @@
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+.eslintcache
+coverage/
+.nyc_output/
+
+# Secrets & Environment
+.env
+.env.*
+.npmrc
+$null
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS & Sync Conflicts
+.DS_Store
+Thumbs.db
+*-Windows-*.tsx
+*-Windows-*.ts

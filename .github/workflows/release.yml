@@ -1,0 +1,51 @@
+name: Release Pipeline
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    name: Validate Quality Gates & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Gate 1 — Typecheck
+        run: npm run typecheck
+
+      - name: Gate 2 — Lint
+        run: npm run lint
+
+      - name: Gate 3 — Unit & Integration Tests
+        run: npm test
+
+      - name: Gate 4 — Production Build
+        run: npm run build
+
+      - name: Gate 5 — Verify Artifacts
+        run: test -f dist/index.js
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            dist/index.js
+            README.md
+            LICENSE
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

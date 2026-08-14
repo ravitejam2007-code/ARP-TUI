@@ -1,0 +1,96 @@
+{
+  "name": "arp-code",
+  "version": "1.1.0",
+  "description": "Terminal AI Assistant — open source, free, lives in your CLI",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "arpcode": "dist/index.js",
+    "arp-code": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/arp-code.git"
+  },
+  "homepage": "https://github.com/your-username/arp-code",
+  "bugs": {
+    "url": "https://github.com/your-username/arp-code/issues"
+  },
+  "keywords": [
+    "ai",
+    "assistant",
+    "cli",
+    "terminal",
+    "code",
+    "coding",
+    "llm",
+    "chatgpt",
+    "openrouter",
+    "ollama",
+    "ink",
+    "react",
+    "typescript",
+    "productivity",
+    "developer-tools"
+  ],
+  "author": "ARPCODE Contributors",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "ROADMAP.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"import fs from 'fs'; fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc --noEmit && node esbuild.config.js",
+    "start": "node dist/index.js",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "boxen": "^8.0.1",
+    "chalk": "^5.3.0",
+    "clipboardy": "^4.0.0",
+    "commander": "^12.1.0",
+    "conf": "^13.0.2",
+    "diff": "^5.2.0",
+    "execa": "^9.2.0",
+    "fs-extra": "^11.2.0",
+    "globby": "^14.0.1",
+    "ink": "^5.0.1",
+    "ink-big-text": "^2.0.0",
+    "ink-gradient": "^3.0.0",
+    "ink-spinner": "^5.0.0",
+    "ink-text-input": "^6.0.0",
+    "lowdb": "^7.0.1",
+    "open": "^10.1.0",
+    "p-queue": "^8.0.1",
+    "p-retry": "^6.2.0",
+    "react": "^18.3.1",
+    "simple-git": "^3.25.0",
+    "tiktoken": "^1.0.17",
+    "zod": "^3.23.8",
+    "zustand": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/diff": "^5.2.1",
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^20.14.8",
+    "@types/react": "^18.3.3",
+    "esbuild": "^0.23.0",
+    "eslint": "^9.5.0",
+    "ink-testing-library": "^4.0.0",
+    "prettier": "^3.3.2",
+    "tsx": "^4.15.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.63.0",
+    "vitest": "^1.6.0"
+  }
+}
